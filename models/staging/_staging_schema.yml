@@ -1,0 +1,184 @@
+models:
+
+  # ============================
+  # stg_customers
+  # ============================
+  - name: stg_customers
+    description: "Cleaned and standardized customer data from raw customers source."
+    columns:
+      - name: customer_id
+        description: "Unique identifier for each customer."
+        tests:
+          - not_null
+          - unique
+
+      - name: first_name
+        description: "Customer first name (uppercase)."
+
+      - name: last_name
+        description: "Customer last name (uppercase)."
+
+      - name: full_name
+        description: "Full name (first_name + last_name)."
+        tests:
+          - not_null
+
+      - name: date_of_birth
+        description: "Customer date of birth."
+
+      - name: gender
+        description: "Customer gender."
+
+      - name: email
+        description: "Email address converted to uppercase."
+        tests:
+          - not_null
+          - unique
+
+      - name: phone
+        description: "Customer phone number."
+
+      - name: address
+        description: "Customer address (uppercase)."
+
+      - name: city
+        description: "Customer city (uppercase)."
+
+      - name: province
+        description: "Province (uppercase)."
+
+      - name: postal_code
+        description: "Postal code."
+
+      - name: occupation
+        description: "Customer occupation."
+
+      - name: income_level
+        description: "Income segmentation."
+
+      - name: risk_rating
+        description: "Risk score assigned to customer."
+
+      - name: registration_date
+        description: "Customer registration date."
+        tests:
+          - not_null
+
+      - name: last_updated
+        description: "Most recent update timestamp."
+
+  # ============================
+  # stg_accounts
+  # ============================
+  - name: stg_accounts
+    description: "Cleaned and standardized account data from raw accounts source."
+    columns:
+      - name: account_id
+        description: "Unique identifier for each account."
+        tests:
+          - not_null
+          - unique
+
+      - name: customer_id
+        description: "Foreign key: links account to customer."
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_customers')
+              field: customer_id
+
+      - name: account_number
+        description: "Account number."
+
+      - name: account_type
+        description: "Type of account (uppercase)."
+
+      - name: account_status
+        description: "Account status (uppercase)."
+
+      - name: open_date
+        description: "Open date of the account."
+
+      - name: close_date
+        description: "Close date (if closed)."
+
+      - name: branch_id
+        description: "Branch identifier."
+
+      - name: branch_name
+        description: "Branch name (uppercase)."
+
+      - name: interest_rate
+        description: "Associated interest rate."
+
+      - name: minimum_balance
+        description: "Minimum required balance."
+
+      - name: current_balance
+        description: "Current balance of the account."
+
+      - name: currency
+        description: "Currency used in account."
+
+      - name: last_transaction_date
+        description: "Date of last recorded transaction."
+
+
+  # ============================
+  # stg_transactions
+  # ============================
+  - name: stg_transactions
+    description: "Cleaned and standardized transaction data."
+    columns:
+      - name: transaction_id
+        description: "Unique identifier for each transaction."
+        tests:
+          - not_null
+          - unique
+      
+      - name: account_id
+        description: "Foreign key linking to accounts table."
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_accounts')
+              field: account_id
+
+      - name: transaction_date
+        description: "Date of transaction."
+
+      - name: transaction_time
+        description: "Time of transaction."
+
+      - name: transaction_type
+        description: "Type of transaction (uppercase)."
+        tests:
+          - accepted_values:
+              values: ['DEPOSIT', 'WITHDRAWAL', 'TRANSFER', 'PAYMENT']
+
+      - name: amount
+        description: "Transaction amount."
+
+      - name: balance_after
+        description: "Balance after transaction."
+
+      - name: merchant_name
+        description: "Merchant name (uppercase)."
+
+      - name: merchant_category
+        description: "Merchant category (uppercase)."
+
+      - name: channel
+        description: "Transaction channel (uppercase)."
+
+      - name: location
+        description: "Transaction location (uppercase)."
+
+      - name: description
+        description: "Transaction details (uppercase)."
+
+      - name: status
+        description: "Transaction status."
+        tests:
+          - accepted_values:
+              values: ['SUCCESS', 'FAILED', 'PENDING']
